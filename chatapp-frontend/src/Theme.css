@@ -1,0 +1,52 @@
+.night-scenery {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0;
+  background: #171f44 url('./assets/valley-night.png') center bottom / cover;
+  image-rendering: pixelated;
+}
+.pixel-moon {
+  position: absolute;
+  right: 4vw;
+  top: 2vh;
+  width: clamp(30px, 5vw, 64px);
+  aspect-ratio: 1;
+  background: #ffedb8;
+  clip-path: polygon(30% 0,65% 0,65% 10%,47% 10%,47% 23%,35% 23%,35% 55%,45% 55%,45% 67%,60% 67%,60% 76%,82% 76%,82% 68%,100% 68%,100% 79%,87% 79%,87% 91%,69% 91%,69% 100%,31% 100%,31% 90%,16% 90%,16% 76%,6% 76%,6% 58%,0 58%,0 32%,9% 32%,9% 16%,30% 16%);
+  transform: translateY(18px);
+}
+.theme-toggle { display: block; margin: 12px 0 0 auto; }
+.theme-toggle::before { content: none; }
+[data-theme=night] {
+  color-scheme: dark;
+  --ink: #8795bb;
+  --paper: #20293e;
+  color: #f6f2e6;
+}
+[data-theme=night] .night-scenery { opacity: 1; }
+[data-theme=night] .pixel-moon { transform: translateY(0); }
+[data-theme=night] .cloud { opacity: 0; }
+[data-theme=night] .chat { background: #111c31d9; }
+[data-theme=night] :is(button, input) { color: #fff4d9; background: #28334d; }
+[data-theme=night] input::placeholder { color: #b1bdd3; }
+[data-theme=night] .emoji-collection { color: #f6f2e6; }
+[data-theme=night] .lake { background: linear-gradient(transparent, #334d7255); }
+[data-theme=night] :focus-visible { outline-color: #ffdf8a; }
+@media (hover: hover) {
+  [data-theme=night] button:enabled:hover { background: #424866; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .night-scenery, .cloud { transition: opacity 850ms ease; }
+  .pixel-moon { transition: transform 850ms ease; }
+  main, .chat, .composer, .room-header, input, .emoji-collection,
+  .title-frame::before, .message::before, .empty::before, .join::before {
+    transition: background-color 650ms ease, color 650ms ease, border-color 650ms ease;
+  }
+}
+@media (max-width: 700px) {
+  .rooms { display: flex; gap: 5px; align-items: center; }
+  .rooms .join { flex: 1; min-width: 0; }
+  .theme-toggle { margin: 0; width: 64px; font-size: 11px; padding: 5px; }
+}

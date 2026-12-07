@@ -1,0 +1,141 @@
+main { padding-bottom: 80px; }
+#root { isolation: isolate; --pokemon-width: clamp(42px, 5vw, 60px); }
+#root::before { z-index: -2; filter: saturate(1.17) brightness(1.045); }
+
+.lake {
+  position: fixed;
+  inset: auto 0 0;
+  height: 64px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(transparent 0%, #65a5bb80 87%, #74b4ccaa);
+}
+.swimmer {
+  position: absolute;
+  left: 15%;
+  bottom: 6px;
+  width: var(--pokemon-width);
+}
+.waterline {
+  height: clamp(32px, 4vw, 45px);
+  overflow: hidden;
+  border-bottom: 2px solid #d7f9ff;
+  border-radius: 0 0 32% 30%;
+}
+.waterline img { display: block; width: 100%; image-rendering: pixelated; }
+.swimmer::before, .swimmer::after {
+  content: '';
+  position: absolute;
+  right: 82%;
+  bottom: -1px;
+  width: 30px;
+  height: 5px;
+  border-bottom: 2px solid #bcebf0;
+  border-radius: 50%;
+}
+.swimmer::after { right: 112%; bottom: 3px; width: 15px; opacity: .65; }
+@media (prefers-reduced-motion: no-preference) {
+  .swimmer { animation: swim 24s ease-in-out -3s infinite; }
+  .waterline img { animation: paddle 1.1s ease-in-out infinite alternate; }
+  .swimmer::after { animation: ripple 1.1s ease-out infinite; }
+}
+@keyframes swim {
+  0%, 100% { left: 5%; transform: scaleX(1); }
+  48% { left: calc(95% - 60px); transform: scaleX(1); }
+  50% { left: calc(95% - 60px); transform: scaleX(-1); }
+  98% { left: 5%; transform: scaleX(-1); }
+}
+@keyframes paddle {
+  from { transform: translateY(1px) rotate(4deg); }
+  to { transform: translateY(5px) rotate(9deg); }
+}
+@keyframes ripple {
+  from { opacity: .85; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-10px); }
+}
+@media (max-width: 700px), (max-height: 600px) {
+  main { padding-bottom: 0; }
+  .lake { position: relative; height: 50px; }
+  .chat { height: max(330px, calc(100dvh - 254px)); }
+}
+
+@property --flight-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.cloud-lane {
+  --arc-height: clamp(24px, 5.5dvh, 58px);
+  --west-cloud: 18vw;
+  --east-cloud: 82vw;
+  position: fixed;
+  inset: 0 0 auto;
+  height: calc(var(--pokemon-width) + 2 * var(--arc-height) + 24px);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.sky-charizard {
+  position: absolute;
+  top: 12px;
+  left: 3%;
+  width: var(--pokemon-width);
+  image-rendering: pixelated;
+}
+.cloud {
+  position: absolute;
+  top: calc(6px + var(--arc-height));
+  width: calc(var(--pokemon-width) * 2.4);
+  height: calc(var(--pokemon-width) + 12px);
+  background: linear-gradient(#e6f6ff 0 74%, #cfeaff 74% 90%, #b7dcf5 90%);
+  clip-path: polygon(0 50%, 9% 50%, 9% 26%, 20% 26%, 20% 12%, 34% 12%, 34% 0, 60% 0, 60% 10%, 74% 10%, 74% 30%, 90% 30%, 90% 48%, 100% 48%, 100% 83%, 89% 83%, 89% 94%, 69% 94%, 69% 100%, 17% 100%, 17% 88%, 0 88%);
+}
+/* The clouds and flight stops use the same centers at every screen size. */
+.cloud { transform: translateX(-50%); }
+.cloud-west { left: var(--west-cloud); }
+.cloud-east { left: var(--east-cloud); }
+.flight-body { position: relative; }
+.flight-body img { display: block; width: 100%; }
+.flight-wing { position: absolute; inset: 0; transform-origin: 53% 46%; }
+.flight-heading { transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-charizard {
+    left: 0;
+    /* One full wave between the two cloud centers, at 18% and 82%. */
+    --phase: calc((var(--flight-progress) - .18) * 562.5deg);
+    --altitude: calc(var(--arc-height) * (1 - sin(var(--phase))));
+    transform: translate(calc(100vw * var(--flight-progress) - 50%), var(--altitude));
+    animation: cloud-flight 20s ease-in-out infinite alternate;
+  }
+  .flight-heading { animation: face-forward 40s ease-in-out infinite, flight-depth 20s ease-in-out infinite alternate; }
+  .flight-body { animation: air-lift 1.12s ease-in-out infinite alternate; }
+  .flight-wing { animation: wingbeat 1.12s ease-in-out infinite; }
+}
+
+/* Each 10% hold lasts two seconds. Alternate playback retraces every stop. */
+@keyframes cloud-flight {
+  0% { --flight-progress: -.12; }
+  15%, 25% { --flight-progress: .18; }
+  70%, 80% { --flight-progress: .82; }
+  100% { --flight-progress: .97; }
+}
+@keyframes flight-depth {
+  0%, 47%, 100% { scale: 1; }
+  15%, 25%, 70%, 80% { scale: .8; }
+}
+@keyframes face-forward {
+  0%, 49% { transform: scaleX(-1); }
+  51%, 99% { transform: scaleX(1); }
+  100% { transform: scaleX(-1); }
+}
+@keyframes air-lift {
+  from { transform: translateY(1px) rotate(-2deg); }
+  to { transform: translateY(-2px) rotate(2deg); }
+}
+@keyframes wingbeat {
+  0%, 100% { transform: rotate(-4deg) scaleY(1); }
+  38% { transform: rotate(7deg) scaleY(.56); }
+  66% { transform: rotate(3deg) scaleY(.76); }
+}
